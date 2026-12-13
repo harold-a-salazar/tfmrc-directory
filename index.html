@@ -176,6 +176,7 @@
   .live-badge i{width:8px;height:8px;border-radius:50%;background:#6E9A1E;animation:lvpulse 2s infinite}
   .live-badge.off{background:#FBE3EE;border-color:#D9578F}.live-badge.off i{background:#D9578F;animation:none}
   @keyframes lvpulse{0%{box-shadow:0 0 0 0 rgba(110,154,30,.6)}70%{box-shadow:0 0 0 7px rgba(110,154,30,0)}100%{box-shadow:0 0 0 0 rgba(110,154,30,0)}}
+  .opill .odot.below{top:auto;bottom:-9px}
   button.dept-mail{border:0;font-family:inherit;cursor:pointer;vertical-align:top}
   footer{text-align:center;font-size:12px;color:var(--muted);padding:0 18px 30px}
 
@@ -799,16 +800,18 @@
       const width = Object.keys(byRank).reduce((m, r) => Math.max(m, byRank[r].length), 1);
       total += width;
       const lowest = allRanks.reduce((m, r, idx) => (byRank[r] ? idx : m), -1);
-      let lv = '';
+      let lv = '', firstLevel = true;
       for (let idx = 0; idx <= lowest; idx++) {
         const l = byRank[allRanks[idx]];
         if (!l) { lv += '<div class="olevel pass"></div>'; continue; }   // line passes through this rank
+        // the first level's dot sits right under the section frame instead
         lv += `
-        <div class="olevel${l.length > 1 ? ' multi' : ''}"><span class="odot"></span>
+        <div class="olevel${l.length > 1 ? ' multi' : ''}">${firstLevel ? '' : '<span class="odot"></span>'}
           ${l.map(p => `<div class="opeer">${node(p)}</div>`).join('')}
         </div>`;
+        firstLevel = false;
       }
-      return `<div class="ocol" style="grid-column:span ${width}"><span class="odot"></span><div class="opill"><span class="pt fit-h" data-min="10">${esc(k)}</span></div>${lv}</div>`;
+      return `<div class="ocol" style="grid-column:span ${width}"><span class="odot"></span><div class="opill"><span class="pt fit-h" data-min="10">${esc(k)}</span>${lowest > -1 ? '<span class="odot below"></span>' : ''}</div>${lv}</div>`;
     }).join('');
 
     $('org').innerHTML = `
